@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-06
+- Tray icon fixed on X11: pystray's xorg backend never selected mouse events and has no menu. Patched subclass in `occore/tray.py` adds the button-press mask; left click shows and focuses the control window, right click opens a Tk menu (Show / focus, Hide to tray, Quit). Tested with synthetic clicks only.
+
 ## 2026-11-06
 - Docked grid: dragging the centre crossing of the row and column dividers now resizes all four panes at once (`occore/dock.py`); cursor becomes a four-way arrow there; position saved in `state.json`.
 

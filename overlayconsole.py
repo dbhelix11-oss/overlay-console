@@ -78,9 +78,21 @@ class App:
         if self.tray.available:
             self.root.withdraw()  # transient children go with it
 
+    def tray_menu(self, x, y):
+        m = tk.Menu(self.root, tearoff=False)
+        m.add_command(label="Show / focus", command=self.show_from_tray)
+        m.add_command(label="Hide to tray", command=self.hide_to_tray)
+        m.add_separator()
+        m.add_command(label="Quit", command=self.quit)
+        try:
+            m.tk_popup(x, y)
+        finally:
+            m.grab_release()
+
     def show_from_tray(self):
         self.root.deiconify()
         self.root.lift()
+        self.root.focus_force()
         self.root.after(200, self.layout.restore_desktops)
 
     def toggle_tray(self):
@@ -97,9 +109,15 @@ class App:
         try:
             while True:
                 ev = self.tray.events.get_nowait()
-                self.toggle_tray() if ev == "toggle" else self.quit()
                 if ev == "quit":
+                    self.quit()
                     return
+                elif ev == "show":
+                    self.show_from_tray()
+                elif ev == "toggle":
+                    self.toggle_tray()
+                else:
+                    self.tray_menu(ev[1], ev[2])
         except queue.Empty:
             pass
         try:

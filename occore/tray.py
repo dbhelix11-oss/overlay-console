@@ -25,8 +25,34 @@ def _icon_image():
     return img
 
 
+def _xorg_icon_class():
+    """pystray's plain X11 backend never asks X for mouse events and has no menu, so
+    clicks on the icon are lost. This adds the missing event mask, left click = default
+    action, right click = report the pointer position (the Tk side draws the menu)."""
+    from pystray import _xorg
+    import Xlib.X
+
+    class XIcon(_xorg.Icon):
+        on_menu = None
+
+        def _create_window(self):
+            window = super()._create_window()
+            window.change_attributes(event_mask=Xlib.X.ExposureMask | Xlib.X.StructureNotifyMask
+                                     | Xlib.X.ButtonPressMask)
+            self._display.flush()
+            return window
+
+        def _on_button_press(self, event):
+            if event.detail == 1:
+                self.on_menu and self.on_menu("show")
+            elif event.detail == 3:
+                self.on_menu and self.on_menu(("menu", event.root_x, event.root_y))
+
+    return XIcon
+
+
 class Tray:
-    """Events ("toggle", "quit") arrive on .events; the Tk side polls it, because pystray
+    """Events ("toggle", "show", "quit", ("menu", x, y)) arrive on .events; the Tk side polls it, because pystray
     calls back on its own thread and Tk must only be touched from the main thread."""
 
     def __init__(self):
@@ -39,7 +65,11 @@ class Tray:
             menu = pystray.Menu(
                 pystray.MenuItem("Show / hide", lambda *_: self.events.put("toggle"), default=True),
                 pystray.MenuItem("Quit", lambda *_: self.events.put("quit")))
-            self.icon = pystray.Icon("overlayconsole", _icon_image(), "OverlayConsole", menu)
+            cls = pystray.Icon
+            if os.environ.get("PYSTRAY_BACKEND") == "xorg":
+                cls = _xorg_icon_class()
+            self.icon = cls("overlayconsole", _icon_image(), "OverlayConsole", menu)
+            self.icon.on_menu = self.events.put   # only the patched X11 icon uses this
             threading.Thread(target=self.icon.run, daemon=True).start()  # daemon: never blocks exit
             self.available = True
         except Exception:
