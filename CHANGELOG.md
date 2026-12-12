@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+- Feeds: new `devlog` format (seq, logtime, level, event + every key=value as a field).
+- Feeds: each pipe line is also appended as JSON Lines to `feeds/<pipe>.jsonl` (`occore/feeds.py`), with a per-pipe "feed:" format menu in every pipe window (raw / json / sshd / off, remembered in `feeds.json`). For LogWindowViewer; the pipe stays the only live input. Each feed rotates at 5 MiB (one `.jsonl.1` backup kept).
+
 ## 2026-12-06
 - Tray icon fixed on X11: pystray's xorg backend never selected mouse events and has no menu. Patched subclass in `occore/tray.py` adds the button-press mask; left click shows and focuses the control window, right click opens a Tk menu (Show / focus, Hide to tray, Quit). Tested with synthetic clicks only.
 

@@ -2,6 +2,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+from occore.feeds import FORMATS
+
 BG = "#101418"
 SEEN_FG = "#6b7580"
 NEW_FG = "#7CFC9A"
@@ -30,6 +32,11 @@ class PipeWindow:
         bar.pack(fill="x")
         self.status = tk.Label(bar, text="", bg=BG, fg=SEEN_FG, anchor="w")
         self.status.pack(side="left", padx=6)
+        self.feed_var = tk.StringVar(master=self.top, value=app.feeds.get(name))
+        feed = tk.OptionMenu(bar, self.feed_var, *FORMATS, command=lambda v: app.feeds.set(name, v))
+        feed.configure(relief="flat", bg="#1c232b", fg="#ccc", activebackground="#2a3440", highlightthickness=0)
+        feed.pack(side="right", pady=2)
+        tk.Label(bar, text="feed:", bg=BG, fg=SEEN_FG).pack(side="right")
         tk.Button(bar, text="mark seen", command=self.mark_seen, relief="flat",
                   bg="#1c232b", fg="#ccc", activebackground="#2a3440").pack(side="right", padx=4, pady=2)
         tk.Button(bar, text="clear", command=self.clear, relief="flat",

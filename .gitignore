@@ -4,3 +4,5 @@ state.json
 state.tmp
 *.lock
 logs/
+feeds/
+feeds.json

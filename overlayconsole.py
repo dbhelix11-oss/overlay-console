@@ -8,6 +8,7 @@ import tkinter as tk
 from occore import config
 from occore.dock import DOCK_SIZE, KEY as DOCK_KEY, DockWindow
 from occore.layout import Layout, on_current_desktop
+from occore.feeds import Feeds
 from occore.pipes import start_readers
 from occore.tray import Tray
 from memsurvey.window import MemoryWindow
@@ -23,6 +24,7 @@ class App:
         self.pipe_dir = config.PIPE_DIR
         self.layout = Layout(config.STATE_FILE, self.root)
         self.queue, self.readers = start_readers(self.names, self.pipe_dir)
+        self.feeds = Feeds()
 
         self.tray = Tray()
         self.control = ControlWindow(self)
@@ -123,6 +125,7 @@ class App:
         try:
             while True:
                 name, line = self.queue.get_nowait()
+                self.feeds.write(name, line)
                 self.windows[name].append(line)
                 changed = True
         except queue.Empty:
